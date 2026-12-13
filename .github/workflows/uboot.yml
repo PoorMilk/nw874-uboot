@@ -43,7 +43,10 @@ jobs:
           git add .
           if ! git diff --staged --quiet; then
             git commit -m "Sync upstream and preserve custom files"
-            git push -f origin main
+            # GITHUB_TOKEN 无 workflows 权限，提交里若含 .github/workflows 会被拒。
+            # push 只为存档，编译不依赖它，失败不影响产物。
+            git push -f origin main || \
+              echo "::warning::push skipped: token cannot modify workflow files"
           fi
 
       - run: |
